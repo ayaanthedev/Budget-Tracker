@@ -8,6 +8,91 @@
 </head>
 <body>
     <h1>Budget Tracker</h1>
+    <p class="subtitle">Minimal, local-first personal finance tracker</p>
+    <div class="container">
+        <header class="header">
+            <h1>Budget Tracker</h1>
+
+        </header>
+
+        <main class="main">
+            <section class="controls">
+                <form id="entry-form" class="entry-form">
+                    <input type="hidden" id="entry-id">
+
+                    <div class="row">
+                        <label>
+                            Type
+                            <select id="entry-type">
+                                <option value="income">Income</option>
+                                <option value="expense">Expense</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Date
+                            <input type="date" id="entry-date" required />
+                        </label>
+                    </div>
+
+                    <label>
+                        Description
+                        <input type="text" id="entry-desc" placeholder="Salary, groceries, rent..." />
+                    </label>
+
+                    <label>
+                        Amount
+                        <input type="number" id="entry-amount" step="0.01" min="0" required />
+                    </label>
+
+                    <div class="form-actions">
+                        <button type="submit" id="save-btn" class="btn primary">Save</button>
+                        <button type="button" id="reset-btn" class="btn">Reset</button>
+                        <button type="button" id="seed-btn" class="btn ghost">Seed demo</button>
+                    </div>
+                </form>
+
+                <div class="summary">
+                    <div class="summary-item">
+                        <div class="label">Total Income</div>
+                        <div id="total-income" class="value">$0.00</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="label">Total Expenses</div>
+                        <div id="total-expenses" class="value">$0.00</div>
+                    </div>
+                    <div class="summary-item balance">
+                        <div class="label">Balance</div>
+                        <div id="balance" class="value">$0.00</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="lists">
+                <div class="list-card">
+                    <h3>Incomes</h3>
+                    <ul id="income-list" class="entry-list"></ul>
+                </div>
+                <div class="list-card">
+                    <h3>Expenses</h3>
+                    <ul id="expense-list" class="entry-list"></ul>
+                </div>
+            </section>
+
+            <section class="charts">
+                <div id="chart-income" class="chart"></div>
+                <div id="chart-expense" class="chart"></div>
+                <div id="chart-combined" class="chart combined"></div>
+            </section>
+        </main>
+
+        <footer class="footer">Saved locally in your browser · No data leaves your machine</footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
     
 </body>
 <script src="script.js"></script>
