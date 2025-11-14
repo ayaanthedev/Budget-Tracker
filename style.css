@@ -8,6 +8,18 @@
 	--success:#2ecc71;
 }
 
+/* dark mode overrides */
+body.dark{
+	--bg:#0b0c0d;
+	--surface:#0f1112;
+	--muted:#9aa0a6;
+	--text:#e6e9ed;
+	--accent:#ffffff;
+	--danger:#ff6b6b;
+	--success:#2ecc71;
+	background: linear-gradient(180deg,var(--surface),#070708);
+}
+
 *{box-sizing:border-box}
 html,body{height:100%}
 body{
@@ -30,16 +42,16 @@ body{
 
 .main{display:grid;grid-template-columns:360px 1fr;gap:18px}
 
-.controls{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 0 rgba(0,0,0,0.04)}
+.controls{background:var(--bg);border-radius:10px;padding:16px;box-shadow:0 1px 0 rgba(0,0,0,0.04)}
 .entry-form label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px}
 .entry-form input[type=text],.entry-form input[type=number],.entry-form input[type=date],.entry-form select{
 	width:100%;padding:10px;border-radius:8px;border:1px solid #e6e6e6;background:transparent;color:var(--text);margin-top:6px
 }
-.row{Display:flex;gap:10px}
+.row{display:flex;gap:10px}
 .row label{flex:1}
 .form-actions{display:flex;gap:8px;margin-top:12px}
-.btn{padding:8px 12px;border-radius:8px;border:1px solid #d6d6d6;background:#fff;color:var(--text);cursor:pointer}
-.btn.primary{background:#111;color:#fff;border-color:#111}
+.btn{padding:8px 12px;border-radius:8px;border:1px solid #d6d6d6;background:var(--bg);color:var(--text);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
 
 .summary{display:flex;gap:8px;margin-top:14px}
@@ -49,7 +61,7 @@ body{
 .summary-item.balance .value{font-weight:700}
 
 .lists{display:flex;flex-direction:column;gap:12px}
-.list-card{background:#fff;padding:12px;border-radius:10px;box-shadow:0 1px 0 rgba(0,0,0,0.04)}
+.list-card{background:var(--bg);padding:12px;border-radius:10px;box-shadow:0 1px 0 rgba(0,0,0,0.04)}
 .entry-list{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto}
 .entry-list li{display:flex;justify-content:space-between;padding:8px 6px;border-bottom:1px dashed #eee;align-items:center}
 .entry-left{display:flex;flex-direction:column}
@@ -62,7 +74,7 @@ body{
 .entry-actions button{background:transparent;border:0;color:var(--muted);cursor:pointer}
 
 .charts{grid-column:2 / span 1;display:grid;grid-template-columns:1fr;gap:12px}
-.chart{height:220px;background:#fff;border-radius:10px;padding:10px;box-shadow:0 1px 0 rgba(0,0,0,0.04)}
+.chart{height:220px;background:var(--bg);border-radius:10px;padding:10px;box-shadow:0 1px 0 rgba(0,0,0,0.04)}
 .chart.combined{height:320px}
 
 .footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}

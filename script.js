@@ -22,6 +22,7 @@
 
 	// charts
 	let chartIncome, chartExpense, chartCombined;
+	let themeToggleBtn;
 
 	function getEntries() {
 		try {
@@ -172,9 +173,14 @@
 		updateUI(entries);
 	}
 
-	function onReset() {
+	function onReset(ev) {
+		if (ev) ev.preventDefault();
 		form.reset();
 		entryId.value = '';
+		typeEl.value = 'income';
+		dateEl.value = '';
+		descEl.value = '';
+		amountEl.value = '';
 	}
 
 	function seedDemo() {
@@ -194,6 +200,25 @@
 		const merged = entries.concat(demo);
 		saveEntries(merged);
 		updateUI(merged);
+	}
+
+	// Theme handling
+	function applyTheme(theme) {
+		const isDark = theme === 'dark';
+		document.body.classList.toggle('dark', isDark);
+		try { localStorage.setItem('bt_theme_v1', theme); } catch (e) {}
+		if (themeToggleBtn) {
+			themeToggleBtn.setAttribute('aria-pressed', String(isDark));
+			themeToggleBtn.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+		}
+		// refresh charts so their colors/shadows update
+		const entries = getEntries();
+		updateCharts(entries);
+	}
+
+	function toggleTheme() {
+		const cur = localStorage.getItem('bt_theme_v1') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+		applyTheme(cur === 'dark' ? 'light' : 'dark');
 	}
 
 	// Charts
@@ -233,31 +258,65 @@
 
 		const x = dates.map(d => d);
 
+		const isDark = document.body.classList.contains('dark');
+		const incomeColor = '#2ecc71';
+		const incomeShadow = isDark ? 'rgba(46,204,113,0.95)' : 'rgba(46,204,113,0.28)';
+		const incomeArea = isDark ? 'rgba(46,204,113,0.12)' : 'rgba(46,204,113,0.06)';
+
+		const expenseColor = '#c0392b';
+		const expenseShadow = isDark ? 'rgba(192,57,43,0.95)' : 'rgba(192,57,43,0.28)';
+		const expenseArea = isDark ? 'rgba(192,57,43,0.12)' : 'rgba(192,57,43,0.06)';
+
+		// Out-to-in animation: delay each data point so the line sweeps in
+		const pointDelay = idx => idx * 40;
+
 		const incomeOption = {
-			title:{text:'Income over time', left:'center', textStyle:{color:'#222',fontSize:13}},
+			title:{text:'Income over time', left:'center', textStyle:{color:isDark? '#e6e9ed':'#222',fontSize:13}},
 			tooltip:{trigger:'axis'},
-			xAxis:{type:'category',data:x,boundaryGap:false,axisLine:{lineStyle:{color:'#ddd'}}},
+			xAxis:{type:'category',data:x,boundaryGap:false,axisLine:{lineStyle:{color:isDark? '#333':'#ddd'}}},
 			yAxis:{type:'value',axisLine:{show:false}},
-			series:[{name:'Income',type:'line',smooth:true,data:incomeSeries,areaStyle:{color:'rgba(34,34,34,0.06)'} ,lineStyle:{color:'#111'}}]
+			series:[{
+				name:'Income',
+				type:'line',
+				smooth:true,
+				showSymbol:false,
+				data:incomeSeries,
+				lineStyle:{width:3,color:incomeColor,shadowColor:incomeShadow,shadowBlur:18},
+				areaStyle:{color:incomeArea},
+				animationEasing:'cubicOut',
+				animationDuration:1200,
+				animationDelay: function(idx) { return pointDelay(idx); }
+			}]
 		};
 
 		const expenseOption = {
-			title:{text:'Expenses over time', left:'center', textStyle:{color:'#222',fontSize:13}},
+			title:{text:'Expenses over time', left:'center', textStyle:{color:isDark? '#e6e9ed':'#222',fontSize:13}},
 			tooltip:{trigger:'axis'},
-			xAxis:{type:'category',data:x,boundaryGap:false,axisLine:{lineStyle:{color:'#ddd'}}},
+			xAxis:{type:'category',data:x,boundaryGap:false,axisLine:{lineStyle:{color:isDark? '#333':'#ddd'}}},
 			yAxis:{type:'value',axisLine:{show:false}},
-			series:[{name:'Expense',type:'line',smooth:true,data:expenseSeries,areaStyle:{color:'rgba(192,57,43,0.06)'},lineStyle:{color:'#c0392b'}}]
+			series:[{
+				name:'Expense',
+				type:'line',
+				smooth:true,
+				showSymbol:false,
+				data:expenseSeries,
+				lineStyle:{width:3,color:expenseColor,shadowColor:expenseShadow,shadowBlur:18},
+				areaStyle:{color:expenseArea},
+				animationEasing:'cubicOut',
+				animationDuration:1200,
+				animationDelay: function(idx) { return pointDelay(idx); }
+			}]
 		};
 
 		const combinedOption = {
-			title:{text:'Income vs Expenses', left:'center', textStyle:{color:'#222',fontSize:13}},
+			title:{text:'Income vs Expenses', left:'center', textStyle:{color:isDark? '#e6e9ed':'#222',fontSize:13}},
 			tooltip:{trigger:'axis'},
-			legend:{data:['Income','Expenses'],top:28},
-			xAxis:{type:'category',data:x,axisLine:{lineStyle:{color:'#ddd'}}},
+			legend:{data:['Income','Expenses'],top:28,textStyle:{color:isDark? '#e6e9ed':'#222'}},
+			xAxis:{type:'category',data:x,axisLine:{lineStyle:{color:isDark? '#333':'#ddd'}}},
 			yAxis:{type:'value',axisLine:{show:false}},
 			series:[
-				{name:'Income',type:'bar',data:incomeSeries,itemStyle:{color:'#111'}},
-				{name:'Expenses',type:'bar',data:expenseSeries,itemStyle:{color:'#c0392b'}}
+				{name:'Income',type:'bar',data:incomeSeries,itemStyle:{color:incomeColor},animationDelay: function(idx){ return pointDelay(idx); }},
+				{name:'Expenses',type:'bar',data:expenseSeries,itemStyle:{color:expenseColor},animationDelay: function(idx){ return pointDelay(idx); }}
 			]
 		};
 
@@ -268,6 +327,15 @@
 
 	// init
 	document.addEventListener('DOMContentLoaded', () => {
+		// theme toggle button
+		themeToggleBtn = document.getElementById('theme-toggle');
+		if (themeToggleBtn) themeToggleBtn.addEventListener('click', toggleTheme);
+
+		// apply saved or system theme
+		const saved = localStorage.getItem('bt_theme_v1');
+		const preferred = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+		applyTheme(preferred);
+
 		initCharts();
 		form.addEventListener('submit', onSubmit);
 		resetBtn.addEventListener('click', onReset);
